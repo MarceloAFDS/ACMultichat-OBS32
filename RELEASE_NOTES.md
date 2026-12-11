@@ -17,3 +17,4 @@ Feche o OBS antes de copiar. No OBS o plugin aparece como **AC Multichat (OBS 32
 - Painel: a faixa da mensagem fixada, das enquetes e dos modos do chat agora **segue as cores do tema** e fica legível em temas escuros.
 
 Licença GPL-2.0, igual à do original. O código está neste repositório.
+Adaptação feita por MarceloAFDS com a ajuda do Claude Code (Anthropic).

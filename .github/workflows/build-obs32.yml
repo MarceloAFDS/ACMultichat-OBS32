@@ -68,4 +68,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "${{ github.ref_name }}"
-          gh release create $tag (Get-ChildItem dist/*.zip).FullName --title "AC Multichat ${{ steps.version.outputs.v }} para OBS 32.2.2 ($tag)" --notes-file RELEASE_NOTES.md
+          $zips = (Get-ChildItem dist/*.zip).FullName
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            # Tag movida para outro commit: atualiza os arquivos e o texto da Release existente
+            gh release upload $tag $zips --clobber
+            gh release edit $tag --notes-file RELEASE_NOTES.md
+          } else {
+            gh release create $tag $zips --title "AC Multichat ${{ steps.version.outputs.v }} para OBS 32.2.2 ($tag)" --notes-file RELEASE_NOTES.md
+          }

@@ -106,7 +106,20 @@ Para compilar localmente, use Visual Studio 2022 com C++ e CMake 3.28 ou mais no
 
 - **Plugin original:** [AC Multichat](https://github.com/alejox/multi-chat), criado por **Alejandro (Alejoxgaming)**, que tem todo o crédito pelo plugin.
 - **Apoie o autor:** [ko-fi.com/alejoxcode](https://ko-fi.com/alejoxcode)
-- **Adaptação para o OBS 32.2.2:** [MarceloAFDS](https://github.com/MarceloAFDS).
+- **Adaptação para o OBS 32.2.2:** [MarceloAFDS](https://github.com/MarceloAFDS), com a ajuda do **Claude Code** (Anthropic).
+
+## 🤖 Como esta adaptação foi feita
+
+Assim como o original, esta adaptação foi feita com a ajuda de um assistente de programação com IA,
+o **[Claude Code](https://claude.com/claude-code)** (Anthropic). Ele encontrou o motivo de o plugin não carregar
+no OBS 32, mudou o `buildspec.json` para as dependências do OBS 32.2.2, desativou o atualizador, corrigiu as
+cores da faixa de mensagem fixada, montou os pacotes e escreveu o workflow de compilação.
+MarceloAFDS decide o que muda, testa cada versão no próprio OBS 32.2.2 e cuida do projeto.
+
+No histórico, os commits feitos com IA trazem a linha
+`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, o mesmo padrão usado pelo autor original.
+
+Se achar um problema nesta versão, [abra uma issue](../../issues): quem lê e responde é uma pessoa.
 
 ## 📄 Licença
 
