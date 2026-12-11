@@ -140,10 +140,8 @@ Updater::Updater()
 
 void Updater::start()
 {
+	// OBS 32 build: automatic updates are disabled (official releases target OBS 33 and would not load).
 	QDir(workDir()).removeRecursively();
-	// Unos segundos después de abrir OBS, para no competir con la carga de las escenas.
-	QTimer::singleShot(10000, this, [this] { check(false); });
-	timer_.start();
 }
 
 void Updater::stop()
@@ -154,6 +152,13 @@ void Updater::stop()
 
 void Updater::check(bool manual)
 {
+	// OBS 32 build: never download the official (OBS 33) release.
+	if (manual)
+		QMessageBox::information(nullptr, QStringLiteral("AC Multichat"),
+					 QStringLiteral("Esta e uma versao adaptada para o OBS 32. As atualizacoes automaticas "
+							"estao desativadas porque as versoes oficiais exigem o OBS 33."));
+	if (manual || !manual)
+		return;
 	if (busy_ || stopped_)
 		return;
 	busy_ = true;
@@ -300,6 +305,8 @@ void Updater::askToUpdate(const chat::Release &release)
 
 void Updater::update()
 {
+	if (true)
+		return;
 	if (!available_.version.isEmpty())
 		download(available_);
 }

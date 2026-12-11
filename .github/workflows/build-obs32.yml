@@ -1,0 +1,32 @@
+name: Build OBS 32
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+      - name: Configure (OBS 32.2.2 + deps 2026-07-15)
+        run: cmake --preset windows-x64
+      - name: Build
+        run: cmake --build --preset windows-x64
+      - name: Package
+        run: |
+          cmake --install build_x64 --prefix release --config RelWithDebInfo
+          $built = "release/obs-multichat"
+          New-Item -ItemType Directory -Force package/obs-multichat | Out-Null
+          Copy-Item "$built/bin/64bit/obs-multichat.dll" package/obs-multichat/
+          Copy-Item "$built/data" package/obs-multichat/data -Recurse
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path package/* -DestinationPath "dist/obs-multichat-2.5.9-obs32-windows-x64.zip"
+          $dumpbin = Get-ChildItem -Recurse "${env:ProgramFiles}\Microsoft Visual Studio" -Filter dumpbin.exe | Where-Object FullName -like '*Hostx64\x64*' | Select-Object -First 1
+          & $dumpbin.FullName /dependents package/obs-multichat/obs-multichat.dll
+          & $dumpbin.FullName /imports package/obs-multichat/obs-multichat.dll | Select-String "monitoring"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-windows-obs32
+          path: dist/*
