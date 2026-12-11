@@ -22,7 +22,10 @@ jobs:
           Copy-Item "$built/bin/64bit/obs-multichat.dll" package/obs-multichat/
           Copy-Item "$built/data" package/obs-multichat/data -Recurse
           New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path package/* -DestinationPath "dist/obs-multichat-2.5.9-obs32-windows-x64.zip"
+          New-Item -ItemType Directory -Force portable/obs-plugins/64bit, portable/data/obs-plugins | Out-Null
+          Copy-Item "$built/bin/64bit/obs-multichat.dll" portable/obs-plugins/64bit/
+          Copy-Item "$built/data" portable/data/obs-plugins/obs-multichat -Recurse
+          Compress-Archive -Path portable/* -DestinationPath "dist/obs-multichat-2.5.9-OBS32-portable-windows.zip"
           $dumpbin = Get-ChildItem -Recurse "${env:ProgramFiles}\Microsoft Visual Studio" -Filter dumpbin.exe | Where-Object FullName -like '*Hostx64\x64*' | Select-Object -First 1
           & $dumpbin.FullName /dependents package/obs-multichat/obs-multichat.dll
           & $dumpbin.FullName /imports package/obs-multichat/obs-multichat.dll | Select-String "monitoring"

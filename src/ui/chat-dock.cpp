@@ -334,6 +334,13 @@ void ChatDock::applyTheme()
 	update_->setStyleSheet(QStringLiteral("#multichatUpdate { background-color: %1; border-radius: 4px; }")
 				       .arg(tint(QColor(62, 207, 110), 0.25f)));
 	errors_->setStyleSheet(QStringLiteral("color: %1;").arg(ui::alertColor(window).name()));
+	// Pinned message / polls bar: background derived from the theme's window color (never the
+	// theme's alternate-base, which is light on some dark themes) and the theme's text color.
+	chatEvents_->setStyleSheet(
+		QStringLiteral("#multichatEvents { background-color: %1; color: %2; border: 1px solid %3; "
+			       "border-radius: 4px; padding: 4px 6px; }")
+			.arg(tint(QColor(110, 130, 160), 0.18f), pal.color(QPalette::WindowText).name(),
+			     tint(QColor(110, 130, 160), 0.35f)));
 	updateState(ChatManager::instance().state());
 }
 
