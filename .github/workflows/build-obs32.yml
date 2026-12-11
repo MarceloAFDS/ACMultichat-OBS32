@@ -1,7 +1,15 @@
 name: Build OBS 32
+
+# Compila o AC Multichat para o OBS Studio 32.2.2 (Windows x64).
+# Push em qualquer branch: gera os zips como artefato.
+# Push de uma tag v*: também publica uma Release com os zips.
 on:
   push:
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-2022
@@ -10,26 +18,54 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v5
-      - name: Configure (OBS 32.2.2 + deps 2026-07-15)
+
+      - name: Versão
+        id: version
+        run: '"v=$((Get-Content buildspec.json | ConvertFrom-Json).version)" >> $env:GITHUB_OUTPUT'
+
+      - name: Configurar (OBS 32.2.2 + obs-deps/Qt 2026-07-15)
         run: cmake --preset windows-x64
-      - name: Build
+
+      - name: Compilar
         run: cmake --build --preset windows-x64
-      - name: Package
+
+      - name: Empacotar
         run: |
+          $v = "${{ steps.version.outputs.v }}"
           cmake --install build_x64 --prefix release --config RelWithDebInfo
           $built = "release/obs-multichat"
-          New-Item -ItemType Directory -Force package/obs-multichat | Out-Null
-          Copy-Item "$built/bin/64bit/obs-multichat.dll" package/obs-multichat/
-          Copy-Item "$built/data" package/obs-multichat/data -Recurse
           New-Item -ItemType Directory -Force dist | Out-Null
+
+          # 1) Pasta do OBS (portátil ou instalado em Arquivos de Programas): formato clássico
           New-Item -ItemType Directory -Force portable/obs-plugins/64bit, portable/data/obs-plugins | Out-Null
           Copy-Item "$built/bin/64bit/obs-multichat.dll" portable/obs-plugins/64bit/
           Copy-Item "$built/data" portable/data/obs-plugins/obs-multichat -Recurse
-          Compress-Archive -Path portable/* -DestinationPath "dist/obs-multichat-2.5.9-OBS32-portable-windows.zip"
+          Compress-Archive -Path portable/* -DestinationPath "dist/obs-multichat-$v-OBS32-portable-windows.zip"
+
+          # 2) C:\ProgramData\obs-studio\plugins (OBS 32 instalado): obs-multichat\bin\64bit + data
+          New-Item -ItemType Directory -Force programdata/obs-multichat/bin/64bit | Out-Null
+          Copy-Item "$built/bin/64bit/obs-multichat.dll" programdata/obs-multichat/bin/64bit/
+          Copy-Item "$built/data" programdata/obs-multichat/data -Recurse
+          Compress-Archive -Path programdata/* -DestinationPath "dist/obs-multichat-$v-OBS32-programdata-windows.zip"
+
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Conferir que a DLL não usa funções do OBS 33
+        run: |
           $dumpbin = Get-ChildItem -Recurse "${env:ProgramFiles}\Microsoft Visual Studio" -Filter dumpbin.exe | Where-Object FullName -like '*Hostx64\x64*' | Select-Object -First 1
-          & $dumpbin.FullName /dependents package/obs-multichat/obs-multichat.dll
-          & $dumpbin.FullName /imports package/obs-multichat/obs-multichat.dll | Select-String "monitoring"
+          $imports = & $dumpbin.FullName /imports portable/obs-plugins/64bit/obs-multichat.dll | Out-String
+          if ($imports -match 'obs_source_set_monitoring_enabled') { throw "A DLL importa uma função que só existe no OBS 33" }
+          & $dumpbin.FullName /dependents portable/obs-plugins/64bit/obs-multichat.dll
+
       - uses: actions/upload-artifact@v4
         with:
           name: plugin-windows-obs32
           path: dist/*
+
+      - name: Publicar Release (tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release create $tag (Get-ChildItem dist/*.zip).FullName --title "AC Multichat ${{ steps.version.outputs.v }} para OBS 32.2.2 ($tag)" --notes-file RELEASE_NOTES.md

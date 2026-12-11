@@ -6,9 +6,9 @@
     "description": "Twitch, YouTube, Kick, TikTok and Starvios chats together in one dock and on your scene, with viewers, date and time, and text-to-speech.",
     "long_description": "Detects which platforms you are live on, merges their chats in a dock and in a scene source (vertical or a horizontal ticker), shows the viewers of each channel, can read the chat aloud and tells you when there is a new version.",
     "urls": {
-        "repository": "https://github.com/alejox/multi-chat",
+        "repository": "https://github.com/MarceloAFDS/ACMultichat-OBS32",
         "website": "https://github.com/alejox/multi-chat",
-        "support": "https://github.com/alejox/multi-chat/issues"
+        "support": "https://github.com/MarceloAFDS/ACMultichat-OBS32/issues"
     },
     "has_banner": false,
     "has_icon": false

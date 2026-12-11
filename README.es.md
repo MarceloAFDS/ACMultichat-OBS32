@@ -14,7 +14,7 @@
 [![Licencia](https://img.shields.io/badge/licencia-GPL--2.0-blue)](LICENSE)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-inv%C3%ADtame%20un%20caf%C3%A9-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/alejoxcode)
 
-[English](README.md) · **Español**
+[English](README.original.md) · **Español**
 
 ![Chat en pantalla de AC Multichat](docs/overlay-vertical.png)
 
